@@ -1,0 +1,226 @@
+openapi: 3.1.0
+
+info:
+  title: Dissertation Research Search API
+  version: 1.0.0
+  description: >-
+    Searches open scholarly registries (OpenAlex, Crossref), EU primary law
+    (EUR-Lex), European Court of Human Rights case law (HUDOC) and
+    humanitarian/human-rights reporting (ReliefWeb) for a dissertation on AI
+    surveillance, asylum externalisation and human rights in West and North
+    Africa. The service returns only metadata supplied by those registries. It
+    never generates a source, an author, a citation or a URL. Where a source
+    type cannot be served, it returns an explicit evidence gap instead of a
+    guess.
+
+servers:
+  # REPLACE with your deployed URL, e.g. https://dissertation-research-api.onrender.com
+  - url: https://REPLACE-ME.onrender.com
+    description: Deployed research middleware
+
+security:
+  - apiKeyAuth: []
+
+paths:
+  /v1/search:
+    post:
+      operationId: searchDissertationSources
+      summary: Search academic, legal, official and human-rights sources
+      description: >-
+        Call this whenever the user asks for scholarship, case law, legislation,
+        treaties, official documents or human-rights reports. Always call it
+        before asserting that a source, case or authority exists. If the response
+        contains no results, say so and report the evidenceGaps verbatim; do not
+        supply remembered or reconstructed citations.
+      x-openai-isConsequential: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchRequest"
+      responses:
+        "200":
+          description: Deduplicated research records with verification status and evidence gaps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          description: Invalid search request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Research service error. Not an absence of sources.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  securitySchemes:
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    SearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Research question or topic, in natural language.
+        countries:
+          type: array
+          maxItems: 15
+          items:
+            type: string
+          description: >-
+            Country filter, English names. For this project typically Nigeria,
+            Niger, Senegal, Mauritania, Morocco, Tunisia, Egypt, Libya.
+        sourceTypes:
+          type: array
+          items:
+            type: string
+            enum:
+              - academic_article
+              - book
+              - case_law
+              - treaty
+              - legislation
+              - official_document
+              - human_rights_report
+              - procurement_record
+              - funding_record
+          description: >-
+            Restrict the search. Omit to search everything. procurement_record,
+            funding_record and African Union treaties are not currently served by
+            any connector and will return an evidence gap.
+        dateFrom:
+          type: string
+          format: date
+        dateTo:
+          type: string
+          format: date
+        maximumResults:
+          type: integer
+          minimum: 1
+          maximum: 25
+          default: 10
+
+    SearchResponse:
+      type: object
+      required: [query, results]
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+        evidenceGaps:
+          type: array
+          items:
+            type: string
+          description: >-
+            What this search could NOT reach. Report these to the user rather
+            than filling the gap from memory.
+        connectorStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConnectorStatus"
+        disclaimer:
+          type: string
+
+    SearchResult:
+      type: object
+      required: [title, sourceType, url, verificationStatus, materialClass, relevance, retrievedFrom]
+      properties:
+        authors:
+          type: array
+          items:
+            type: string
+          description: Full author names exactly as registered. Empty for institutional documents.
+        title:
+          type: string
+        publicationDate:
+          type: [string, "null"]
+        sourceType:
+          type: string
+          enum:
+            - academic_article
+            - book
+            - case_law
+            - treaty
+            - legislation
+            - official_document
+            - human_rights_report
+            - procurement_record
+            - funding_record
+        publisher:
+          type: [string, "null"]
+        doi:
+          type: [string, "null"]
+        url:
+          type: string
+          format: uri
+        summary:
+          type: [string, "null"]
+          description: Abstract or description as supplied by the registry. Not written by this service.
+        relevance:
+          type: string
+          description: Deterministic metadata match explanation, not a substantive judgement.
+        matchedTerms:
+          type: array
+          items:
+            type: string
+        verificationStatus:
+          type: string
+          enum: [verified, partly_verified, unverified, unavailable]
+          description: >-
+            verified = persistent identifier (DOI, CELEX, ECLI) or corroborated by
+            two independent registries. partly_verified = authoritative metadata,
+            no persistent identifier. unverified = incomplete metadata; check
+            before citing.
+        materialClass:
+          type: string
+          enum: [peer_reviewed, primary_legal, official, grey_literature, unknown]
+        retrievedFrom:
+          type: string
+        accessNote:
+          type: [string, "null"]
+
+    ConnectorStatus:
+      type: object
+      required: [connector, status]
+      properties:
+        connector:
+          type: string
+        status:
+          type: string
+          enum: [ok, error, skipped, not_configured]
+        resultCount:
+          type: integer
+        detail:
+          type: [string, "null"]
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string

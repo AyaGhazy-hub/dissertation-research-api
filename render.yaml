@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: dissertation-research-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEYS
+        sync: false          # set this by hand in the Render dashboard
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://chat.openai.com,https://chatgpt.com
+      - key: LOG_LEVEL
+        value: INFO
