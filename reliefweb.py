@@ -5,9 +5,9 @@ which is exactly the grey-literature layer this dissertation needs.
 """
 from typing import Any, Dict, List
 
-from app.config import get_settings
-from app.connectors.base import fetch_json
-from app.models import MaterialClass, SourceType, VerificationStatus
+from config import get_settings
+from base import fetch_json
+from models import MaterialClass, SourceType, VerificationStatus
 
 BASE = "https://api.reliefweb.int/v1/reports"
 NAME = "reliefweb"

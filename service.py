@@ -10,10 +10,10 @@ import logging
 import re
 from typing import Any, Dict, List, Set, Tuple
 
-from app.config import get_settings
-from app.connectors import crossref, eurlex, hudoc, openalex, reliefweb
-from app.connectors.base import ConnectorError
-from app.models import (
+from config import get_settings
+import crossref, eurlex, hudoc, openalex, reliefweb
+from base import ConnectorError
+from models import (
     ConnectorStatus,
     MaterialClass,
     SearchRequest,

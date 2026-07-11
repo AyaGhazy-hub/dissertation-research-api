@@ -7,8 +7,8 @@ than guessing. Returns CELEX-identified legal acts (legislation / official docs)
 import re
 from typing import Any, Dict, List
 
-from app.connectors.base import fetch_json
-from app.models import MaterialClass, SourceType, VerificationStatus
+from base import fetch_json
+from models import MaterialClass, SourceType, VerificationStatus
 
 BASE = "https://publications.europa.eu/webapi/rdf/sparql"
 NAME = "eurlex"

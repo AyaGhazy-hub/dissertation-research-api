@@ -3,7 +3,7 @@ import secrets
 
 from fastapi import Header, HTTPException, status
 
-from app.config import get_settings
+from config import get_settings
 
 
 async def require_api_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:

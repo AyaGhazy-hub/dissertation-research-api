@@ -1,9 +1,9 @@
 """Crossref: authoritative DOI registration metadata. No API key."""
 from typing import Any, Dict, List
 
-from app.config import get_settings
-from app.connectors.base import fetch_json
-from app.models import MaterialClass, SourceType, VerificationStatus
+from config import get_settings
+from base import fetch_json
+from models import MaterialClass, SourceType, VerificationStatus
 
 BASE = "https://api.crossref.org/works"
 NAME = "crossref"

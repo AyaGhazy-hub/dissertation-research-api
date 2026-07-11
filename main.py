@@ -10,11 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.config import get_settings
-from app.connectors.base import close_client
-from app.models import ErrorResponse, SearchRequest, SearchResponse
-from app.security import require_api_key
-from app.service import run_search
+from config import get_settings
+from base import close_client
+from models import ErrorResponse, SearchRequest, SearchResponse
+from security import require_api_key
+from service import run_search
 
 settings = get_settings()
 logging.basicConfig(

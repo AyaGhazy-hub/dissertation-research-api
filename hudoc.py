@@ -8,8 +8,8 @@ evidence gap rather than substituting invented case law.
 """
 from typing import Any, Dict, List
 
-from app.connectors.base import fetch_json
-from app.models import MaterialClass, SourceType, VerificationStatus
+from base import fetch_json
+from models import MaterialClass, SourceType, VerificationStatus
 
 BASE = "https://hudoc.echr.coe.int/app/query/results"
 NAME = "hudoc"

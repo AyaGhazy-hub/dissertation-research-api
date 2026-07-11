@@ -14,8 +14,8 @@ from fastapi.testclient import TestClient
 os.environ["API_KEYS"] = "test-key-123"
 os.environ["CONTACT_EMAIL"] = "test@example.org"
 
-from app.config import get_settings  # noqa: E402
-from app.main import app  # noqa: E402
+from config import get_settings  # noqa: E402
+from main import app  # noqa: E402
 
 get_settings.cache_clear()
 client = TestClient(app)
